@@ -63,6 +63,32 @@ class MaRessource(models.Model):
 ```
 
 ## Les sérializers
+Le serializer permet de transformer les instances de modèles en données à envoyer, et réciproquement à partir des données de requêtes. Nous utiliserons le plus souvent les ModelSerializer de Django-rest-framework qui nous permettent de déduire un sérializer du modèle qui lui correspond.
+Le serializeur pour la ressource `MaRessource` doit obligatoirement s'appeler `MaRessourceSerializerSet`.
+Pour plus d'informations sur les [Sérializeurs](http://www.django-rest-framework.org/api-guide/serializers/), voir la documentation drf.
+
+Afin de pouvoir sérializer des données de manières différentes (par exemple en fonction de si l'utilisateur est un membre ou un administrateur d'un groupe), il peut être utile de définir plusieurs sérializer pour une même ressource. D'où la notion de SerializerSet. Un SerializerSet doit toujours définir une propriété `default` qui définit le sérializeur à utiliser par défaut.
+
+Voici un exemple d'implémentation :
+```python
+from sigma_api.importer import load_ressource
+from sigma_api import serializers
+MaRessource = load_ressource("MaRessource')
+
+@serializers.set
+class MaRessourceSerializerSet(serializers.drf.ModelSerializer):
+    class Meta:
+        model = MaRessource.model
+        fields = ([...])
+
+    @serializers.sub
+    class NonAdmin:
+        class Meta:
+            fields = ([...])
+```
+* Le décorateur `serializers.set` permet de déclarer la classe comme un set de sérializeur. Il n'est pas obligatoire mais sans ça, le décorateur sub ne fonctionne pas. Ce décorateur permet de donner définir le sérializeur par défaut au SerializerSet lui même.
+* Le décorateur `serializers.sub` s'utilise avec set, et permet de faire hériter le sous-sérializeur du sérializeur, et leur classes Meta respectives. Dans l'exemple du dessus, `NonAdmin` hérite automatiquement de `MaRessourceSerializerSet`, et `NonAdmin.Meta`, de `MaRessourceSerializerSet.Meta`
+* Enfin, `serializers.drf` permet d'accéder directement au module de sérializer de Django-rest-framework
 
 ## Les entrées
 
