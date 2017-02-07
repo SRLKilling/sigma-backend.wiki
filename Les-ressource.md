@@ -192,16 +192,16 @@ Il est à noter qu'il existe certaines action particulières :
 L'objectif de ces entrées est assez explicite et pour nous faciliter la tâche, il existe donc une seconde méthode qui est d'utiliser les entrées pré-définies. Il en existe une pour chacune de ces actions.
 
 Les entrées existantes sont : 
-* `entries.list(qs, serializer, action_name="list")` va lister les éléments du queryset donné en utilisant le sérializeur donné.
-* `entries.retrieve(qs, serializer, action_name="retrieve")` va aller chercher l'élément dont la clé primaire est donné, dans le queryset et le sérializer
+* `entries.list(queryset, serializer, action_name="list")` va lister les éléments du queryset donné en utilisant le sérializeur donné.
+* `entries.retrieve(queryset, serializer, action_name="retrieve")` va aller chercher l'élément dont la clé primaire est donné, dans le queryset et le sérializer
 * `entries.create(serializer, action_name="create")` va dé-sérializer les données de requête pour en faire une instance de modèle, puis va ajouter ladite instance dans la base de donnée.
-* `entries.update(serializer, action_name="update") va dé-sérializer les données de requête, et les injecter dans l'instance de modèle portant la clé primaire donnée.
-* `entries.destroy(queryset, action_name="destroy") va supprimer de la base de donnée, l'instance de modèle de clé primaire donnée, dans le queryset donné.
+* `entries.update(serializer, action_name="update")` va dé-sérializer les données de requête, et les injecter dans l'instance de modèle portant la clé primaire donnée.
+* `entries.destroy(queryset, action_name="destroy")` va supprimer de la base de donnée, l'instance de modèle de clé primaire donnée, dans le queryset donné.
 
 Le paramètre queryset peut être : 
-** Soit un `QuerySet`
-** Soit un `Manager`
-** Soit une fonction qui prend en paramètre `user`, et doit retourner un queryset
+* Soit un `QuerySet`
+* Soit un `Manager`
+* Soit une fonction qui prend en paramètre `user`, et doit retourner un queryset
 Le paramètre `action_name` permet de préciser le nom à utiliser pour générer la route liée à l'action.
 
 Ces fonctions retournent des entrées. Elle s'utilisent donc en s'affectant à des variables de classes : 
