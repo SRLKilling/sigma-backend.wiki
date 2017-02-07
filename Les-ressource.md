@@ -1,9 +1,9 @@
 # Utilisation d'une ressource
 
 Premièrement, il faudra dans chaque fichier importer une unique fois
-
+```python
     from sigma_api.importer import load_ressource
-
+```
 Puis ensuite, nous pouvons charger chaque ressource en enchaînant avec
 
     MaRessource = load_ressource("MaRessource")
