@@ -91,4 +91,125 @@ class MaRessourceSerializerSet(serializers.drf.ModelSerializer):
 * Enfin, `serializers.drf` permet d'accéder directement au module de sérializer de Django-rest-framework
 
 ## Les entrées
+Enfin, pour réellement interagir avec la ressource, il faut lui définir des entrées.
+De la même manière que pour le `SerializerSet`, nous allons définir ici un `EntrySet`.
+Pour la ressource `MaRessource` son nom est obligatoirement `MaRessourceEntrySet`.
 
+Premièrement, pour construire le set : 
+```python
+from sigma_api import entries, response
+from sigma_api.importer import load_ressource
+MaRessource= load_ressource("MaRessource")
+
+class MaRessourceEntrySet(entries.EntrySet):
+    pass
+```
+
+Nous allons ensuite définir les entrées une à une, comme propriétés de classe.
+Pour cela il existe plusieurs méthodes.
+
+### Première méthode : Définition explicite
+On utilise pour cela deux décorateurs :
+```python
+class MaRessourceEntrySet(entries.EntrySet):
+    
+    @entries.global_entry()
+    def mon_entree(user, data):
+        pass
+
+    @entries.detailed_entry()
+    def mon_autre_entree(user, data, pk):
+        pass
+```
+
+Il existe deux types d'entrée : 
+* Les entrées globales sont celles qui ne portent pas sur une instance particulière. Elles donnent lieu à une route de type `maressource/monaction`
+* A l'inverse, les entrées détaillées sont celles qui portent sur une instance particulière, identifiée par sa clé primaire. Elles donnent lieu à une route du type `maressource/id/monaction`
+
+Il est possible de passer l'argument `bind_set=True` aux deux décorateurs afin d'obtenir une `@classmethod`, c'est-à-dire que le premier paramètre de l'entrée est l'ActionSet dans lequel l'entrée est définie.
+```python
+@entries.global_entry(bind_set=True)
+def mon_entree(actionset, user, data):
+    pass
+```
+
+Si vous souhaitez utiliser d'autres décorateurs pour l'entrée, il est important que ces décorateurs soient appelés __après__ le décorateur de d'entrée, e.g.
+```python
+@entries.global_entry()
+@monautredecorateur
+def mon_entree(user, data):
+    pass
+```
+
+### Fonctionnement d'une entrée
+Une entrée prend deux ou trois paramètres, si c'est une entrée détaillée : 
+* Le première paramètre, `user` est l'utilisateur qui essaie d'accéder à l'entrée.
+* Le second paramètre, `data` correspond aux données passées à la requête. Il est déjà parsé et donné sous la forme d'un dictionnaire python
+* Le dernier paramètre, `pk` correspond à la clé primaire de l’élément sur lequel on appelle l'entrée. Par exemple si l'on accède à `maressource/3/test`, l'entrée test sera appelée avec `pk=3`
+
+Une entrée doit toujours retourner une `sigma_api.response.Response`.
+C'est un objet très simple qui contient un code de réponse, et un contenu.
+
+Les codes de réponses définis dans le même module : 
+```python
+Success = 0
+Success_Retrieved = 1
+Success_Created = 2
+Success_Updated = 3
+Success_Deleted = 4
+
+Unauthenticated = 10
+Unauthorized = 11
+InvalidLocation = 12
+InvalidRequest = 13
+```
+Le contenu de la réponse quant à lui doit toujours être donné sous forme brute (ex: `str`, mais aussi `dict`, ou `list`). La suite du processus se chargera de convertir automatiquement les données avant de les envoyer.
+
+Exemple : 
+```python
+return response.Response(response.Success, {foo: 'bar'})
+```
+
+Afin de faciliter l'interruption en cas d'erreur (mais pas que), une réponse peut aussi être levée telle une exception.
+Cela sert particulièrement pour les erreurs, qui ont d'ailleurs leur classes pré-définies.
+On peut ainsi faire : 
+```python
+# Sans contenu
+raise response.UnauthenticatedException
+# Ou alors
+raise response.UnauthenticatedException("Cette page est réservée aux utilisateurs connectés")
+```
+
+### Deuxième méthode : Les entrées pré-définies
+
+Il est à noter qu'il existe certaines action particulières : 
+* `list` permet de définir l'entrée pour la route `maressource/` de type GET
+* `retrieve` permet de définir l'entrée pour la route `maressource/id/` de type GET
+* `create` permet de définir l'entrée pour la route `maressource/` de type POST
+* `update` permet de définir l'entrée pour la route `maressource/id/` de type PUT
+* `destroy` permet de définir l'entrée pour la route `maressource/id/` de type DELETE
+
+L'objectif de ces entrées est assez explicite et pour nous faciliter la tâche, il existe donc une seconde méthode qui est d'utiliser les entrées pré-définies. Il en existe une pour chacune de ces actions.
+
+Les entrées existantes sont : 
+* `entries.list(qs, serializer, action_name="list")` va lister les éléments du queryset donné en utilisant le sérializeur donné.
+* `entries.retrieve(qs, serializer, action_name="retrieve")` va aller chercher l'élément dont la clé primaire est donné, dans le queryset et le sérializer
+* `entries.create(serializer, action_name="create")` va dé-sérializer les données de requête pour en faire une instance de modèle, puis va ajouter ladite instance dans la base de donnée.
+* `entries.update(serializer, action_name="update") va dé-sérializer les données de requête, et les injecter dans l'instance de modèle portant la clé primaire donnée.
+* `entries.destroy(queryset, action_name="destroy") va supprimer de la base de donnée, l'instance de modèle de clé primaire donnée, dans le queryset donné.
+
+Le paramètre queryset peut être : 
+** Soit un `QuerySet`
+** Soit un `Manager`
+** Soit une fonction qui prend en paramètre `user`, et doit retourner un queryset
+Le paramètre `action_name` permet de préciser le nom à utiliser pour générer la route liée à l'action.
+
+Ces fonctions retournent des entrées. Elle s'utilisent donc en s'affectant à des variables de classes : 
+```python
+class MaRessourceEntrySet(entries.EntrySet):
+    list = entries.list()
+    retrieve = entries.retrieve()
+```
+
+Comme vous le voyez, afin d'éviter les répétitions, vous n'êtes pas obligés de toujours préciser les valeurs de `queryset` et `serializer`.
+Si vous les omettez, l'entrée les cherchera d'abord respectivement dans les variables de classe `default_queryset` et `default_serializer`. Enfin, si ces dernières sont omises aussi, l'entrée utilisera respectivement `MaRessource.objects` et `MaRessource.serializers.default`.
