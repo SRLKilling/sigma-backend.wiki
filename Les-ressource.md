@@ -1,9 +1,11 @@
 # Utilisation d'une ressource
 
 Premièrement, il faudra dans chaque fichier importer une unique fois
+
     from sigma_api.importer import load_ressource
 
 Puis ensuite, nous pouvons charger chaque ressource en enchaînant avec
+
     MaRessource = load_ressource("MaRessource")
 
 Chaque ressource définit un certain nombre de champs permettant d'accéder aux divers éléments de la ressource.
@@ -35,18 +37,23 @@ Pour plus d'informations sur les [QuerySet](https://docs.djangoproject.com/en/1.
 
 Chaque modèle se doit d'être indépendant. Une ressource n'a pas à connaître les champs d'une autre ressource, et ne peut donc se permettre de faire des appels standard sur les queryset.
 Il est donc très souvent utile de créer une Queryset personnalisé comme suivi : 
+
     class MaRessourceQuerySet(models.QuerySet):
         def for_user(self, user):
             return self.filter(user=user)
+
 Une fois fait, il faut ajouter une ligne dans le modèle indiquant le queryset à utiliser. Il s'agit de : 
+
     class MaRessource(models.Model):
         [...]
         objects = MaRessourceQuerySet.as_manager()
+
 De cette manière, une autre ressource pourra effectuer des opérations spécifiques sur MaRessource en effectuant par exemple `qs = MaRessource.objects.for_user(user1)`. Si un jour, l'opération for_user doit être implémentée différement (autres champs, requêtes croisées), cela se fera ainsi dans la nouvelle queryset, et rien ne change dans le reste du code.
 
 ### Les permissions
 Nous le verrons lors du paragraphe sur les entrées, mais pour chaque action que nous définirons sur la ressource, nous pouvons (si nous ne le faisons pas, la permission est toujours donnée) définir une fonction de permission. Elle doit retourner vrai (si la permission est donnée) ou faux (si la permission est refusée).
 Sa signature est toujours du type : 
+
     class MaRessource(models.Model):
         [...]
         def can_monaction(self, user):
