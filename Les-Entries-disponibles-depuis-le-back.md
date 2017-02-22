@@ -20,7 +20,7 @@ retrieve, list, create
 create, list, retrieve, update, destroy
 
 ### Group : 
-list, retrieve, create, destroy
+list, retrieve, create, destroy, print_invitations
 
 ### Search : 
 print_list : a besoin d'un JSON avec un attribut word
