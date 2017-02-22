@@ -7,7 +7,7 @@ La classe service.ts fait la liaison entre le back et le front :
 
 La seule chose à faire sur service.ts est donc de mapper les nouvelles classes, c'est-à-dire grosso modo les modèles qu'on crée sur le back, sinon il n'y a pas besoin d'y toucher.
 
-Les imports : ''' import {APIService} from '../../../services/api.service'; '''
+Les imports : ``` import {APIService} from '../../../services/api.service'; ```
 
 Puis : 
 
