@@ -5,14 +5,6 @@ La méthode update (=méthode put et patch de l'api.store) prend un pk et les no
 La méthode create prend un JSON avec les valeurs pour les attributs de l'objet.
 La méthode list ne prend rien.
 
-### Chat_member
-* create : le JSON doit contenir un "user" et un "chat"
-* retrieve
-* destroy  
-
-### Chat_message 
-* create : le JSON doit contenir un "user", un "chat", et un "message"
-
 ### Chat
 * list : liste les chats auxquels on participe
 * retrieve : récupère un chat
@@ -21,12 +13,27 @@ La méthode list ne prend rien.
 * list_members : liste les membres d'un chat particulier 
 * create : pas d'attributs particuliers dans le JSON
 
+### Chat_member
+* create : le JSON doit contenir un "user" et un "chat"
+* retrieve
+* destroy  
+
+### Chat_message 
+* create : le JSON doit contenir un "user", un "chat", et un "message"
+
 ### Event
 
 * retrieve : un événement (possible si visible par l'user)
 * list : les événements visibles par l'user
 * interested : les événements où l'utilisateur a mis "intéressé"
 * invited : les événements auxquels l'utilisateur a été invité
+
+### Group
+* list
+* retrieve
+* create
+* destroy
+* print_invitations
 
 ### Group_invitation
 * retrieve
@@ -40,20 +47,13 @@ La méthode list ne prend rien.
 * update
 * destroy  
 
-### Group
-* list
-* retrieve
-* create
-* destroy
-* print_invitations
-
 ### Publication
 
-*retrieve (possible si visible par l'user)
-*list : toutes les publications visibles par un utilisateur
-*likes : les likes d'une publication
-*tags : les tags d'une publication
-*comments : les commentaires d'une publication
+* retrieve (possible si visible par l'user)
+* list : toutes les publications visibles par un utilisateur
+* likes : les likes d'une publication
+* tags : les tags d'une publication
+* comments : les commentaires d'une publication
 
 ### Search : 
 * print_list : a besoin d'un JSON avec un attribut word
