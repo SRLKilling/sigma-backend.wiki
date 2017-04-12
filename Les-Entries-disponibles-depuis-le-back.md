@@ -22,10 +22,10 @@ list (=lister les chats auxquels on participe),
 
 ### Event
 
-*retrieve : un événement (possible ssi visible par l'user)
-*list : les événements visibles par l'user
-*interested : les événements où l'utilisateur a mis "intéressé"
-*invited : les événements auxquels l'utilisateur a été invité
+* retrieve : un événement (possible ssi visible par l'user)
+* list : les événements visibles par l'user
+* interested : les événements où l'utilisateur a mis "intéressé"
+* invited : les événements auxquels l'utilisateur a été invité
 
 ### Group_invitation
 retrieve, list, create  
