@@ -25,15 +25,15 @@ La méthode list ne prend rien.
 * invited : les événements auxquels l'utilisateur a été invité
 
 ### Group
-* list
-* retrieve
-* members
+* list : renvoie les groupes que je peux voir
+* retrieve : je ne peux récupérer que les groupes que je peux voir
+* members : renvoie les membres que je peux voir d'un groupe
 * publications
 * invitations
 * create
+* update
 * destroy
-* list_members
-* my_groups
+* my_groups : renvoie uniquement mes groupes
 
 ### Group_field
 * create
@@ -70,9 +70,11 @@ La méthode list ne prend rien.
 ### Search
 * groups
 * users
+* events
 
 ### User
-* list
+* list : tous
+* visible_users : seulement ceux avec qui j'ai une connexion (groupe, chat, userconnection en commun)
 * retrieve
 * publications : celles qu'il a créées
 * events_created
