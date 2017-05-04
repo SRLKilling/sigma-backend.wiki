@@ -81,3 +81,9 @@ La méthode list ne prend rien.
 * interesting_events
 * invitations
 
+
+### Search
+* groups : JSON du type {"word":"hello world"}
+* users : Idem
+* events : Idem
+
